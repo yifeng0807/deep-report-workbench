@@ -210,12 +210,33 @@ def glm_chat_json(system, user, retries=2):
                "messages": [{"role": "system", "content": system},
                             {"role": "user", "content": user}],
                "temperature": 0.2}
-    for _ in range(retries + 1):
-        data, _ = http_json(GLM_URL, payload, headers={"Authorization": f"Bearer {API_KEY}"})
-        content = data["choices"][0]["message"]["content"] or ""
+    for attempt in range(retries + 1):
+        try:
+            data, _ = http_json(GLM_URL, payload,
+                                headers={"Authorization": f"Bearer {API_KEY}"})
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "ignore")[:500]
+            except Exception:
+                pass
+            print(f"[GLM] HTTP {e.code}（第{attempt+1}次）: {body}")
+            time.sleep(3)
+            continue
+        except Exception as e:
+            print(f"[GLM] 请求异常（第{attempt+1}次）: {type(e).__name__}: {e}")
+            time.sleep(3)
+            continue
+        try:
+            content = data["choices"][0]["message"]["content"] or ""
+        except Exception:
+            print(f"[GLM] 响应结构异常: {json.dumps(data, ensure_ascii=False)[:500]}")
+            time.sleep(2)
+            continue
         arr = extract_json_array(content)
         if arr is not None:
             return arr
+        print(f"[GLM] 第{attempt+1}次未解析出数组，返回前200字: {content[:200]}")
         time.sleep(2)
     return None
 
