@@ -209,7 +209,8 @@ def glm_chat_json(system, user, retries=2):
     payload = {"model": CHAT_MODEL,
                "messages": [{"role": "system", "content": system},
                             {"role": "user", "content": user}],
-               "temperature": 0.2}
+               "temperature": 0.2,
+               "max_tokens": 4096}  # 默认 1024 会把 15-20 条的 JSON 拦腰截断，导致解析失败
     for attempt in range(retries + 1):
         try:
             data, _ = http_json(GLM_URL, payload,
