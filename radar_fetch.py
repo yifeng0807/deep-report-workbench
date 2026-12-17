@@ -236,7 +236,13 @@ def glm_chat_json(system, user, retries=2):
         arr = extract_json_array(content)
         if arr is not None:
             return arr
-        print(f"[GLM] 第{attempt+1}次未解析出数组，返回前200字: {content[:200]}")
+        try:
+            msg = data["choices"][0]["message"]
+            extra = {k: str(v)[:200] for k, v in msg.items() if k != "content"}
+            print(f"[GLM] 第{attempt+1}次未解析出数组 | content={content[:300]!r} "
+                  f"| 其它字段={extra} | usage={data.get('usage')}")
+        except Exception:
+            print(f"[GLM] 第{attempt+1}次未解析出数组 | 响应={json.dumps(data, ensure_ascii=False)[:400]}")
         time.sleep(2)
     return None
 
