@@ -107,7 +107,12 @@ textarea{resize:vertical;min-height:70px}
 .pipe-top{height:46px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px;background:#fbfcfc}
 .pipe-top .crumb{font-size:12px;color:var(--ink3)}
 .pipe-top .ttl{font-size:15px;font-weight:600}
-.pipe-top .pipe-x{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink2);cursor:pointer;padding:4px 10px}
+.pipe-view{display:flex;gap:3px;background:#eef1f3;border-radius:7px;padding:3px;margin-left:8px}
+.pipe-view button{border:0;background:transparent;font-size:12px;color:var(--ink2);padding:5px 12px;border-radius:5px;cursor:pointer;font-family:inherit}
+.pipe-view button.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pipe-exp{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:6px;font-size:12px;padding:5px 12px;cursor:pointer}
+.pipe-exp:hover{background:var(--accent-d)}
+.pipe-top .pipe-x{background:none;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink2);cursor:pointer;padding:4px 10px}
 .pipe-top .pipe-x:hover{border-color:var(--accent);color:var(--accent)}
 .pipe-main{flex:1;display:flex;min-height:0}
 .pipe-doc{flex:1;overflow-y:auto;background:#fff;padding:30px 40px}
@@ -146,6 +151,29 @@ textarea{resize:vertical;min-height:70px}
 .doc-add{margin-top:14px}
 .pipe-bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .pipe-bar select{flex:1;min-width:150px}
+/* 完整稿件包 */
+.pk-cover{text-align:center;padding:36px 0 26px;border-bottom:2px solid var(--accent);margin-bottom:24px}
+.pk-cover .pk-kicker{font-size:12px;letter-spacing:3px;color:var(--accent);margin-bottom:12px}
+.pk-cover h1{font-size:26px;font-weight:700;color:var(--ink);line-height:1.4}
+.pk-cover .pk-meta{font-size:12px;color:var(--ink3);margin-top:12px}
+.pk-notice{background:#fbf7ee;border:1px solid #ecdcb8;border-radius:9px;padding:16px 20px;margin-bottom:26px;font-size:12.5px;color:var(--ink2);line-height:1.9}
+.pk-notice b{color:var(--warn)}
+.pk-notice .pk-nt{font-weight:700;color:var(--ink);display:block;margin-bottom:6px;font-size:14px}
+.pk-toc{background:#f7f9fa;border-radius:9px;padding:14px 20px;margin-bottom:28px;font-size:13px}
+.pk-toc .pk-nt{font-weight:700;margin-bottom:8px}
+.pk-toc ol{margin:0;padding-left:20px;line-height:1.9;color:var(--ink2)}
+.pk-toc a{color:var(--accent);text-decoration:none}
+.pk-chap{margin-bottom:34px;scroll-margin-top:12px}
+.pk-chap h2{font-size:18px;font-weight:700;color:var(--ink);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pk-chap .pk-by{font-size:11px;color:var(--ink3);margin-bottom:14px}
+.pk-result{margin-bottom:18px}
+.pk-result .pk-rt{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.pk-result .pk-rm{font-size:11px;color:var(--ink3);margin-bottom:8px}
+.pk-result .pk-rx{font-size:13px;color:var(--ink);white-space:pre-wrap;word-break:break-word;line-height:1.9;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.pk-foot{text-align:center;font-size:11px;color:var(--ink3);border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.side-toc{font-size:12px}
+.side-toc a{display:block;padding:7px 8px;color:var(--ink2);text-decoration:none;border-radius:5px;line-height:1.4}
+.side-toc a:hover{background:#eef3f6;color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(20,24,30,.88);color:#fff;padding:9px 20px;border-radius:20px;font-size:13px;z-index:200;display:none}
 .toast.on{display:block}
 .ai-note{background:#f2f6f8;border:1px solid #d9e3ea;border-radius:10px;padding:14px 18px;font-size:13px;color:#4a5a63;margin-bottom:16px;line-height:1.8}
@@ -277,6 +305,11 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
     <div class="pipe-top">
       <span class="crumb">深流工作台 › 专家团队 ›</span>
       <span class="ttl">轻采编专家团</span>
+      <div class="pipe-view">
+        <button id="pvSteps" class="on" onclick="setPipeView('steps')">按环节</button>
+        <button id="pvPacket" onclick="setPipeView('packet')">📦 完整稿件包</button>
+      </div>
+      <button class="pipe-exp" onclick="exportPacketMd()">导出 .md</button>
       <button class="pipe-x" onclick="togglePipe()">关闭 ×</button>
     </div>
     <div class="pipe-main">
@@ -302,7 +335,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
 <div class="toast" id="toast"></div>
 
 <script>
-const BUILD='2026.12.17-b19';
+const BUILD='2026.12.17-b20';
 const API='https://yulin-scale-sync.onrender.com';
 const ROOM='caixie2026';
 const LSKEY='shendu-workbench-cache';
@@ -798,7 +831,13 @@ function hotToTopic(kind,rank){
 }
 
 // ---------- 轻采编流水线（右侧栏）----------
-let _pipeOpen=false, _pipeStep='hot';
+let _pipeOpen=false, _pipeStep='hot', _pipeView='steps';
+function setPipeView(v){
+  _pipeView=v;
+  document.getElementById('pvSteps').classList.toggle('on',v==='steps');
+  document.getElementById('pvPacket').classList.toggle('on',v==='packet');
+  renderPipe();
+}
 function togglePipe(){
   _pipeOpen=!_pipeOpen;
   document.getElementById('pipePanel').classList.toggle('on',_pipeOpen);
@@ -869,6 +908,74 @@ function delPipeResult(stepKey,id){
   t.steps[stepKey]=(t.steps[stepKey]||[]).filter(x=>x.id!==id);
   t.updatedAt=Date.now();markDirty();renderPipe();
 }
+// 生成稿件包纯文本 Markdown（供预览导出与复制共用）
+function packetText(t){
+  const L=[];
+  L.push('# 深流稿件包｜'+t.name);
+  L.push('');
+  L.push('> 由「轻采编新闻专家团」1 主理人 + 6 成员流水线产出 · 生成于 '+fmtDT(Date.now()));
+  L.push('> 六环节成果齐全：热点发现 → 选题策划 → 采写 → 文字审校 → 事实核查 → 修订');
+  L.push('');
+  L.push('## 使用须知（发稿前必读）');
+  L.push('');
+  L.push('- 稿件严格区分四类信息：**媒体暗访发现 / 官方通报 / 企业自称 / 网友猜测**，请勿混用。');
+  L.push('- **仍待核实、无官方结论**：873.4 吨问题肉最终流向；红肠品牌是否直接涉事；宠粮企业是否用问题肉；学校食堂是否用到问题批次。以上均不得写成定论。');
+  L.push('- 修订稿 V2 已落实全部必改项，为推荐采用版本；初稿 V1 保留供对照。');
+  L.push('- 每条事实的来源链接见各环节正文，发稿前请再次点击核对。');
+  L.push('');
+  L.push('---');
+  const labels={hot:'一、热点发现清单',plan:'二、选题策划单',write:'三、初稿 V1',proof:'四、文字审校清单',factcheck:'五、事实核查表',revise:'六、修订稿 V2（推荐采用）与修订说明'};
+  PIPE_STEPS.forEach(s=>{
+    L.push('');L.push('## '+labels[s.key]);
+    const arr=t.steps[s.key]||[];
+    L.push('');L.push('*产出成员：'+s.owner+' · 共 '+arr.length+' 份*');
+    arr.forEach(r=>{
+      L.push('');L.push('### '+r.title||s.title);
+      L.push('');L.push('*'+fmtDT(r.createdAt)+'*');
+      L.push('');L.push(r.text);
+    });
+    L.push('');L.push('---');
+  });
+  return L.join('\n');
+}
+// 稿件包 DOM 预览
+function packetHTML(t){
+  const labels={hot:'一、热点发现清单',plan:'二、选题策划单',write:'三、初稿 V1',proof:'四、文字审校清单',factcheck:'五、事实核查表',revise:'六、修订稿 V2（推荐采用）与修订说明'};
+  const chaps=PIPE_STEPS.map((s,i)=>{
+    const arr=t.steps[s.key]||[];
+    const results=arr.map(r=>`<div class="pk-result">
+      <div class="pk-rt">${esc(r.title||s.title)}</div>
+      <div class="pk-rm">${fmtDT(r.createdAt)}</div>
+      <div class="pk-rx">${esc(r.text)}</div></div>`).join('');
+    return `<div class="pk-chap" id="pk-${s.key}">
+      <h2>${String(i+1).padStart(2,'0')} ${labels[s.key]}</h2>
+      <div class="pk-by">产出成员：${s.owner}（${s.icon}） · 共 ${arr.length} 份</div>
+      ${results||'<div class="doc-empty">这一环节暂无产出</div>'}
+    </div>`;
+  }).join('');
+  return `<div class="doc-wrap" id="pk-top">
+    <div class="pk-cover"><div class="pk-kicker">深 流 · 稿 件 包</div>
+      <h1>${esc(t.name)}</h1>
+      <div class="pk-meta">轻采编新闻专家团 · 1 主理人 + 6 成员 · ${fmtD(Date.now())}</div></div>
+    <div class="pk-notice"><span class="pk-nt">⚠ 使用须知（发稿前必读）</span>
+      <b>四类信息分层</b>：媒体暗访发现 / 官方通报 / 企业自称 / 网友猜测，请勿混用。<br>
+      <b>仍待核实</b>：873.4 吨问题肉最终流向、红肠品牌是否直接涉事、宠粮企业是否用问题肉、学校食堂是否用到问题批次——均无官方结论，不得写成定论。<br>
+      <b>版本</b>：修订稿 V2 为推荐采用版，初稿 V1 保留供对照。</div>
+    <div class="pk-toc"><div class="pk-nt">目录</div><ol>
+      ${PIPE_STEPS.map(s=>`<li><a href="#pk-${s.key}">${labels[s.key]}</a> · ${s.owner}</li>`).join('')}
+    </ol></div>
+    ${chaps}
+    <div class="pk-foot">深流 · 轻采编新闻专家团出品 · 事实与说法已分离，发稿前请复核来源</div>
+  </div>`;
+}
+function exportPacketMd(){
+  const t=_curPipe();if(!t){toast('请先选择任务');return;}
+  const md=packetText(t);
+  const blob=new Blob([md],{type:'text/markdown;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='稿件包-'+t.name+'-'+fmtD(Date.now())+'.md';a.click();
+  toast('稿件包已导出');
+}
 function renderPipe(){
   const sel=document.getElementById('pipeTaskSel');if(!sel)return;
   const prev=sel.value;
@@ -882,6 +989,16 @@ function renderPipe(){
   if(!t){
     side.innerHTML='<div class="doc-empty" style="padding:30px 10px">还没有任务</div>';
     doc.innerHTML=`<div class="doc-empty"><b>还没有采编任务</b>点右侧「新建」开始一条轻采编流水线，或从选题库带一个题进来。</div>`;
+    return;
+  }
+  // 视图分流：完整稿件包
+  if(_pipeView==='packet'){
+    side.innerHTML=`<div class="pipe-label" style="padding:0 4px 8px">稿件包目录 · 点击跳转</div><div class="side-toc">
+      <a href="#pk-top">📕 ${esc(t.name)}</a>
+      ${PIPE_STEPS.map((s,i)=>`<a href="#pk-${s.key}">${String(i+1).padStart(2,'0')} ${s.name} · ${s.owner}</a>`).join('')}
+      </div><div style="font-size:11px;color:var(--ink3);padding:14px 6px;line-height:1.7;border-top:1px solid var(--line);margin-top:12px">
+      稿件包汇总了全部 6 环节成果。点顶部「导出 .md」可下载为文件。</div>`;
+    doc.innerHTML=packetHTML(t);
     return;
   }
   // 右侧环节列表
