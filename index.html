@@ -119,6 +119,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
   <nav id="nav">
     <button data-tab="overview" class="on">总览</button>
     <button data-tab="daily">每日雷达</button>
+    <button data-tab="hotlist">热点榜</button>
     <button data-tab="topics">选题库</button>
     <button data-tab="materials">素材夹</button>
     <button data-tab="sources">采访对象</button>
@@ -152,6 +153,20 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
     </div>
     <div id="viewDayHint" style="display:none;margin-bottom:10px;font-size:13px;color:var(--ink2)"></div>
     <div id="dailyList"></div>
+  </section>
+
+  <!-- 热点榜 -->
+  <section class="tab" id="tab-hotlist">
+    <div class="bar">
+      <h2>🔥 食品·快消热点榜</h2>
+      <span id="hotRange" style="font-size:13px;color:var(--ink2)"></span>
+      <button class="btn ghost" onclick="manualSync()">刷新</button>
+    </div>
+    <div id="hotNote" style="font-size:12px;color:var(--ink2);margin-bottom:12px"></div>
+    <div class="sec-title">🔥 最热榜</div>
+    <div class="grid" id="hotList"></div>
+    <div class="sec-title" style="margin-top:18px">📈 飙升榜</div>
+    <div class="grid" id="risingList"></div>
   </section>
 
   <!-- 选题库 -->
@@ -212,14 +227,14 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
 <div class="toast" id="toast"></div>
 
 <script>
-const BUILD='2026.10.15-b16';
+const BUILD='2026.12.17-b17';
 const API='https://yulin-scale-sync.onrender.com';
 const ROOM='caixie2026';
 const LSKEY='shendu-workbench-cache';
 const LS_SAVEDAT='shendu-workbench-savedat';
 
 // ---------- 数据 ----------
-let DB={topics:[],materials:[],sources:[],drafts:[],reviews:[],daily:{}};
+let DB={topics:[],materials:[],sources:[],drafts:[],reviews:[],daily:{},hotlist:{}};
 let cloudSavedAt=0;          // 我们已知的云端版本时间
 let dirty=false, saveTimer=null, online=false;
 
@@ -261,7 +276,7 @@ function cacheLocal(savedAt){
 }
 function normalize(d){
   d=d&&typeof d==='object'?d:{};
-  return{topics:d.topics||[],materials:d.materials||[],sources:d.sources||[],drafts:d.drafts||[],reviews:d.reviews||[],daily:d.daily||{}};
+  return{topics:d.topics||[],materials:d.materials||[],sources:d.sources||[],drafts:d.drafts||[],reviews:d.reviews||[],daily:d.daily||{},hotlist:d.hotlist||{}};
 }
 function markDirty(){dirty=true;cloudSavedAt=cloudSavedAt||0;cacheLocal();scheduleSave();renderAll();}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,1500);}
@@ -350,7 +365,16 @@ function delTopic(id){
   const t=topicById(id);if(!t)return;
   const mc=DB.materials.filter(m=>m.topicId===id).length;
   if(!confirm(`删除选题「${t.title}」？${mc?'\n注意：它下面还有 '+mc+' 条素材（素材会保留但失去关联）。':''}`))return;
-  DB.topics=DB.topics.filter(x=>x.id!==id);markDirty();toast('已删除');
+  DB.topics=DB.topics.filter(x=>x.id!==id);
+  // 若该选题由雷达条目转入，删除后自动把雷达条目恢复为未读（卡片恢复白底）
+  let restored=false;
+  if(t.briefDate&&t.briefId){
+    const arr=DB.daily&&DB.daily[t.briefDate];
+    const it=arr&&arr.find(x=>x.id===t.briefId);
+    if(it){it.read=false;restored=true;}
+  }
+  markDirty();
+  toast(restored?'已删除选题，雷达条目已恢复':'已删除');
 }
 function topicCard(t,compact){
   const stars='★'.repeat(t.score||0)+'☆'.repeat(5-(t.score||0));
@@ -651,6 +675,44 @@ function renderDaily(){
   box.innerHTML=dateHead+body;
 }
 
+// ---------- 热点榜 ----------
+function heatStyle(h){
+  if(h==='爆'||h==='爆升')return 'background:#f6ece9;color:#a8675a';
+  if(h==='热'||h==='急升')return 'background:#f6f2e9;color:#b8860b';
+  return 'background:#eef5f0;color:#4a9a6b';
+}
+function hotCard(it,kind){
+  const rank=`<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:var(--ink2);color:#fff;font-size:12px;font-weight:700;margin-right:6px">${it.rank}</span>`;
+  return `<div class="card brief">
+    <h3>${rank}${it.url?`<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.event)} 🔗</a>`:esc(it.event)}</h3>
+    <div class="meta">
+      <span class="badge" style="${heatStyle(it.heat)}">🔥 ${esc(it.heat)}</span>
+      <span class="badge t-brief-${esc(it.field||'行业快讯')}">${esc(it.field||'')}</span>
+      ${it.source?`<span class="tag t-date">${esc(it.source)}</span>`:''}
+    </div>
+    ${it.heatNote?`<div class="desc" style="color:#a8675a;-webkit-line-clamp:2">热度：${esc(it.heatNote)}</div>`:''}
+    ${it.summary?`<div class="desc">${esc(it.summary)}</div>`:''}
+    <div class="actions"><button class="link-btn" onclick="hotToTopic('${kind}',${it.rank})">转选题</button></div>
+  </div>`;
+}
+function renderHotlist(){
+  const h=DB.hotlist||{};
+  const range=document.getElementById('hotRange'),note=document.getElementById('hotNote');
+  if(!range)return;
+  range.textContent=h.range||'';
+  note.textContent=h.note||'';
+  document.getElementById('hotList').innerHTML=(h.hot||[]).length?h.hot.map(x=>hotCard(x,'hot')).join(''):'<div class="empty">热点榜暂无数据，让 AI 说「更新热点榜」即可生成</div>';
+  document.getElementById('risingList').innerHTML=(h.rising||[]).length?h.rising.map(x=>hotCard(x,'rising')).join(''):'<div class="empty">飙升榜暂无数据</div>';
+}
+function hotToTopic(kind,rank){
+  const h=DB.hotlist||{};
+  const arr=kind==='hot'?(h.hot||[]):(h.rising||[]);
+  const it=arr.find(x=>x.rank===rank);if(!it)return;
+  const field=['食品安全','消费维权','品牌舆情'].includes(it.field)?it.field:'民生其他';
+  DB.topics.unshift({id:uid(),title:it.event,field:field,reason:(it.summary||'')+'\\n【热度】'+it.heat+' '+it.heatNote,angle:'',source:it.source||'',competitor:'',score:(it.heat==='爆'||it.heat==='爆升')?5:4,status:'候选',createdAt:Date.now(),updatedAt:Date.now(),notes:''});
+  markDirty();toast('已转入选题库');
+}
+
 // ---------- 数据导入导出 ----------
 function exportJSON(){
   const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
@@ -659,7 +721,7 @@ function exportJSON(){
 }
 
 // ---------- 渲染 ----------
-function renderAll(){renderOverview();renderDaily();renderTopics();renderMaterials();renderSources();renderDrafts();}
+function renderAll(){renderOverview();renderDaily();renderHotlist();renderTopics();renderMaterials();renderSources();renderDrafts();}
 
 // ---------- Ctrl+S / Cmd+S 保存 ----------
 function handleSaveKey(e){
