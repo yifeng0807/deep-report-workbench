@@ -282,7 +282,7 @@ FOREIGN_COUNTRIES = (
 )
 FOREIGN_ACTION = (
     r'召回|检出|通报|命令检查|监控检查|禁止进口|暂停进口|禁止输华|'
-    r'疫情|感染|暴发|爆发|销毁|退运|拒绝入境|不合格'
+    r'疫情|感染|暴发|爆发|销毁|退运|拒绝入境|不合格|评估|安全性'
 )
 # B. 疫情/疫病（无论哪个国家，与国内民生消费无关）
 PLAGUE_PATTERNS = [
@@ -307,12 +307,21 @@ FINANCE_PATTERNS = [
 # E. 非食品品类（产品质量抽查里的建材/电器/服装等）
 NONFOOD_PATTERNS = [
     r'水泥|钢筋|电线电缆|消防器材|燃气灶|电热水器|儿童玩具|学生文具|'
-    r'成品油|化肥|农膜|电动自行车|头盔|安全帽|电子计价秤|计量器具',
+    r'成品油|化肥|农膜|电动自行车|头盔|安全帽|电子计价秤|计量器具|'
+    r'女鞋|男鞋|鞋类|服装|服饰|化妆品|护肤品|彩妆|口腔|生殖健康|'
+    r'医疗消费|过度医疗|机票|退改签|航司|航空公司|双十一消费提示',
 ]
 
 # 地市级/地区级常规抽检（省级用"省市场监督管理局"，总局用"市场监管总局"，不会被误杀）
 LOCAL_PATTERN = r'(市市场监督管理局|市监局|地区.{0,12}(抽查|抽检|净含量))'
 FOREIGN_PATTERN = f'(?:{FOREIGN_COUNTRIES}).{{0,30}}(?:{FOREIGN_ACTION})'
+# 科研资助/立项公示：政府科研经费名单，不是食品消费新闻（对民生选题无用，永不回补）
+SCI_FUNDING_PATTERN = (
+    r'科技创新券|拟兑付|拟立项|中央引导地方科技发展|基础研究计划|'
+    r'专项资金.{0,12}公示|科技计划.{0,12}公示|拟资助|拟支持项目'
+)
+# 周报/汇总类占位条目：GLM 若整条照抄则丢弃；拆出的子条目标题不含这些词，不受影响
+WEEKLY_DIGEST_PATTERN = r'舆情信息汇总|一周舆情|本周舆情|产经动态|周报|日报'
 
 # 噪声按"严重程度"分级：素材太少时，可从最轻一级开始回补，避免空窗
 NOISE_LEVELS = [
@@ -320,6 +329,7 @@ NOISE_LEVELS = [
     ("疫情", PLAGUE_PATTERNS),
     ("出口", EXPORT_PATTERNS),
     ("财报", FINANCE_PATTERNS),
+    ("科研公示", [SCI_FUNDING_PATTERN]),  # 科研立项/兑付公示，与食品消费选题无关
     ("非食品", NONFOOD_PATTERNS),
 ]
 # 可从最轻一级回补的顺序（地市级最轻，境外/疫情永不回补）
@@ -402,16 +412,47 @@ def load_cloud():
     return data, h.get("X-Saved-At")
 
 
+def norm_title(t):
+    """标题归一化：去括号内容（期号/日期）、去标点空白，用于跨天识别同一事件。"""
+    t = str(t or "").strip()
+    t = re.sub(r'[（(][^）)]*[）)]', '', t)
+    t = re.sub(r'[\s、，,。．\.：:；;！!？?「」『』《》〈〉\-—_]', '', t)
+    return t
+
+
+def same_event(a, b):
+    """判断两条标题是否同一事件：归一化后相同/互为子串，或汉字高度重合。"""
+    na, nb = norm_title(a), norm_title(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    if len(na) >= 10 and len(nb) >= 10 and (na in nb or nb in na):
+        return True
+    ca = set(re.findall(r'[\u4e00-\u9fff]', na))
+    cb = set(re.findall(r'[\u4e00-\u9fff]', nb))
+    if ca and cb:
+        inter = len(ca & cb)
+        if inter >= 10 and inter / max(len(ca), len(cb)) > 0.9:
+            return True
+    return False
+
+
 def merge_into(cloud, day, items):
+    """写库：跨天去重——同一事件最近 30 天只入库一次。"""
     arr = cloud.setdefault("daily", {}).setdefault(day, [])
-    have = {x.get("title") for x in arr}
+    # 历史条目（最近 30 天，含今天已有），防止同一新闻隔几天又被写进来
+    hist = []
+    for k in sorted(cloud.get("daily", {}).keys())[-30:]:
+        for x in cloud["daily"].get(k, []):
+            hist.append(x)
     added = []
     for it in items:
-        if it["title"] in have:
+        if any(same_event(it["title"], h.get("title", "")) for h in hist):
             continue
         arr.insert(0, it)
         added.append(it)
-        have.add(it["title"])
+        hist.append(it)  # 同一批次内部也不重复
     if len(arr) > MAX_DAILY:
         arr[:] = arr[:MAX_DAILY]
     return added
@@ -549,6 +590,9 @@ def main():
     refined, ref_drop = [], []
     for it in cleaned:
         bad, why = is_noise(it["title"])
+        # GLM 没拆开的周报/汇总整条占位，直接丢弃；拆出的具体子条目不受影响
+        if not bad and re.search(WEEKLY_DIGEST_PATTERN, it["title"]):
+            bad, why = True, "周报合集"
         if bad:
             ref_drop.append((why, it["title"]))
             continue
