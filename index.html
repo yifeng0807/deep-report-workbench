@@ -98,34 +98,54 @@ textarea{resize:vertical;min-height:70px}
 .review-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px}
 .review-item .ri-head{display:flex;gap:8px;align-items:center;margin-bottom:4px;font-size:12px;color:var(--ink3)}
 .ver-item{border-left:3px solid var(--line);padding:6px 12px;margin-bottom:6px;font-size:13px}
-/* 轻采编流水线 · 右侧固定栏 */
+/* 轻采编流水线 · 左右分栏浮层（参照专家团成果展示） */
 #pipeTab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:60;background:var(--accent);color:#fff;border:0;border-radius:9px 0 0 9px;padding:14px 8px;font-size:13px;font-weight:600;letter-spacing:2px;cursor:pointer;writing-mode:vertical-rl;box-shadow:-2px 2px 10px rgba(0,0,0,.12)}
 #pipeTab:hover{background:var(--accent-d)}
-#pipePanel{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:92vw;background:#fbfcfc;border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(0,0,0,.12);z-index:70;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
-#pipePanel.on{transform:translateX(0)}
-.pipe-hd{padding:16px 18px 12px;border-bottom:1px solid var(--line);background:#fff}
-.pipe-hd h3{font-size:16px;display:flex;align-items:center;gap:8px}
-.pipe-hd h3 .pipe-x{margin-left:auto;background:none;border:0;font-size:20px;color:var(--ink3);cursor:pointer;line-height:1}
-.pipe-hd .pipe-sub{font-size:12px;color:var(--ink3);margin-top:4px;line-height:1.6}
-.pipe-body{flex:1;overflow-y:auto;padding:14px 16px}
-.pipe-taskbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-.pipe-taskbar select{flex:1}
-.pstep{border:1px solid var(--line);border-radius:9px;background:#fff;margin-bottom:10px;overflow:hidden}
-.pstep-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none}
-.pstep-hd:hover{background:#f7f9fa}
-.pstep-no{width:22px;height:22px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
-.pstep-name{font-size:14px;font-weight:600}
-.pstep-owner{font-size:11px;color:var(--ink3)}
-.pstep-cnt{margin-left:auto;font-size:11px;color:var(--ink3);background:#f0f3f5;border-radius:10px;padding:1px 8px}
-.pstep-done .pstep-no{background:var(--green)}
-.pstep-body{display:none;border-top:1px dashed var(--line);padding:10px 12px}
-.pstep.open .pstep-body{display:block}
-.pres{border-left:3px solid var(--line);padding:6px 10px;margin-bottom:8px;font-size:12.5px;color:var(--ink2);position:relative}
-.pres .pres-meta{font-size:11px;color:var(--ink3);margin-bottom:3px}
-.pres .pres-txt{white-space:pre-wrap;word-break:break-word}
-.pres .pres-del{position:absolute;right:0;top:2px;background:none;border:0;color:#c08a8a;font-size:11px;cursor:pointer}
-.pempty{font-size:12px;color:var(--ink3);padding:6px 2px}
-.pipe-add{width:100%;margin-top:4px;font-size:12px;padding:6px}
+#pipePanel{position:fixed;inset:0;z-index:80;background:rgba(20,24,30,.5);display:none;align-items:center;justify-content:center;padding:24px}
+#pipePanel.on{display:flex}
+.pipe-shell{width:min(1240px,100%);height:min(860px,100%);background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.pipe-top{height:46px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px;background:#fbfcfc}
+.pipe-top .crumb{font-size:12px;color:var(--ink3)}
+.pipe-top .ttl{font-size:15px;font-weight:600}
+.pipe-top .pipe-x{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink2);cursor:pointer;padding:4px 10px}
+.pipe-top .pipe-x:hover{border-color:var(--accent);color:var(--accent)}
+.pipe-main{flex:1;display:flex;min-height:0}
+.pipe-doc{flex:1;overflow-y:auto;background:#fff;padding:30px 40px}
+.pipe-side{width:300px;flex:none;border-left:1px solid var(--line);background:#fbfcfc;overflow-y:auto;padding:18px 14px}
+.pipe-side h3{font-size:15px;margin:0 0 6px;padding:0 4px}
+.pipe-side .pipe-sub{font-size:11.5px;color:var(--ink3);line-height:1.7;padding:0 4px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.pipe-side .pipe-label{font-size:11px;color:var(--ink3);padding:0 4px 8px;letter-spacing:.5px}
+.pstep{border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:9px;padding:11px 12px;cursor:pointer;transition:.15s}
+.pstep:hover{border-color:#bcd0dc}
+.pstep.cur{border-color:var(--green);background:#f4f9f6;box-shadow:inset 3px 0 0 var(--green)}
+.pstep-hd{display:flex;align-items:center;gap:8px}
+.pstep-no{width:22px;height:22px;flex:none;border-radius:50%;background:#eef1f3;color:var(--ink2);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.pstep.cur .pstep-no{background:var(--green);color:#fff}
+.pstep-done .pstep-no{background:var(--accent);color:#fff}
+.pstep-name{font-size:13px;font-weight:600;color:var(--ink)}
+.pstep-title{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.4;padding-left:30px}
+.pstep-foot{font-size:10.5px;color:var(--ink3);margin-top:5px;padding-left:30px}
+/* 左侧文档 */
+.doc-wrap{max-width:720px;margin:0 auto}
+.doc-h1{font-size:22px;font-weight:700;text-align:center;color:var(--ink);line-height:1.4}
+.doc-sub{font-size:12px;color:var(--ink3);text-align:center;margin-top:10px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.doc-h2{font-size:16px;font-weight:700;text-align:center;color:var(--ink);margin:26px 0 18px}
+.doc-kv{list-style:none;font-size:12.5px;color:var(--ink2);line-height:1.9;margin:0 0 22px}
+.doc-kv li{padding-left:16px;position:relative}
+.doc-kv li::before{content:"·";position:absolute;left:3px;color:var(--accent)}
+.doc-kv b{color:var(--ink)}
+.doc-sec{font-size:15px;font-weight:700;color:var(--warn);margin:24px 0 10px;padding-left:9px;border-left:3px solid var(--warn)}
+.doc-item{font-size:13px;color:var(--ink);line-height:1.8;margin:12px 0}
+.doc-item .di-tag{display:inline-block;font-size:11px;background:#eef1f3;color:var(--ink2);border-radius:4px;padding:0 6px;margin-right:6px}
+.doc-figures{font-size:12px;color:var(--ink3);margin-top:3px}
+.doc-rev{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.doc-rev .dr-meta{font-size:11px;color:var(--ink3);margin-bottom:5px}
+.doc-rev .dr-txt{font-size:13px;color:var(--ink2);white-space:pre-wrap;word-break:break-word;line-height:1.75}
+.doc-rev .dr-del{float:right;font-size:11px;color:#c08a8a;background:none;border:0;cursor:pointer}
+.doc-empty{padding:80px 20px;text-align:center;color:var(--ink3);font-size:14px;line-height:1.8}
+.doc-add{margin-top:14px}
+.pipe-bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.pipe-bar select{flex:1;min-width:150px}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(20,24,30,.88);color:#fff;padding:9px 20px;border-radius:20px;font-size:13px;z-index:200;display:none}
 .toast.on{display:block}
 .ai-note{background:#f2f6f8;border:1px solid #d9e3ea;border-radius:10px;padding:14px 18px;font-size:13px;color:#4a5a63;margin-bottom:16px;line-height:1.8}
@@ -250,30 +270,39 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;c
   </section>
 </main>
 
-<!-- 轻采编流水线 · 右侧固定栏 -->
+<!-- 轻采编流水线 · 左右分栏浮层 -->
 <div id="pipeTab" onclick="togglePipe()" title="展开轻采编流程">轻采编流程 ›</div>
-<aside id="pipePanel">
-  <div class="pipe-hd">
-    <h3>🧵 轻采编流程 <button class="pipe-x" onclick="togglePipe()" title="收起">×</button></h3>
-    <div class="pipe-sub">1 主理人 + 6 成员依次推进，每个环节独立产出、逐次可回看。选中一个选题任务开始。</div>
-  </div>
-  <div class="pipe-body">
-    <div class="pipe-taskbar">
-      <select id="pipeTaskSel" onchange="renderPipe()"></select>
-      <button class="btn sm" onclick="newPipeTask()">＋ 新建任务</button>
-      <button class="btn ghost sm" onclick="renamePipeTask()">改名</button>
-      <button class="btn ghost sm" onclick="delPipeTask()">删除</button>
+<div id="pipePanel" onclick="if(event.target===this)togglePipe()">
+  <div class="pipe-shell">
+    <div class="pipe-top">
+      <span class="crumb">深流工作台 › 专家团队 ›</span>
+      <span class="ttl">轻采编专家团</span>
+      <button class="pipe-x" onclick="togglePipe()">关闭 ×</button>
     </div>
-    <div id="pipeSteps"></div>
+    <div class="pipe-main">
+      <div class="pipe-doc" id="pipeDoc"></div>
+      <div class="pipe-side">
+        <h3>轻采编专家团</h3>
+        <div class="pipe-sub">由 1 位主理人与 6 位成员协作完成：热点发现、选题策划、采写、文字审校、事实核查、修订依次推进，每个环节都有独立输出成果。在右侧按环节查看流程与每一次的结果。</div>
+        <div class="pipe-label">采集结果 · 逐环节节点输出</div>
+        <div class="pipe-bar">
+          <select id="pipeTaskSel" onchange="selectPipeTask()"></select>
+          <button class="btn sm" onclick="newPipeTask()">新建</button>
+          <button class="btn ghost sm" onclick="renamePipeTask()">改名</button>
+          <button class="btn ghost sm" onclick="delPipeTask()">删除</button>
+        </div>
+        <div id="pipeSteps"></div>
+      </div>
+    </div>
   </div>
-</aside>
+</div>
 
 <footer>深流 · 深度采写工作台 · build <span id="buildVer"></span> · 数据云端同步 · 本地自动缓存</footer>
 <div class="mask" id="mask" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const BUILD='2026.12.17-b18';
+const BUILD='2026.12.17-b19';
 const API='https://yulin-scale-sync.onrender.com';
 const ROOM='caixie2026';
 const LSKEY='shendu-workbench-cache';
@@ -283,12 +312,12 @@ const LS_SAVEDAT='shendu-workbench-savedat';
 let DB={topics:[],materials:[],sources:[],drafts:[],reviews:[],daily:{},hotlist:{},pipeline:[]};
 // 轻采编流水线：6 环节，每环节可多次产出、逐次回看
 const PIPE_STEPS=[
-  {key:'hot',       name:'热点发现', owner:'常嗅新', icon:'🔍', agent:'topic-scout'},
-  {key:'plan',      name:'选题策划', owner:'常嗅新', icon:'🎯', agent:'topic-scout'},
-  {key:'write',     name:'采写',     owner:'毕千钧', icon:'✍️', agent:'story-writer'},
-  {key:'proof',     name:'文字审校', owner:'严求实', icon:'📝', agent:'draft-editor'},
-  {key:'factcheck', name:'事实核查', owner:'甄有据', icon:'✅', agent:'material-researcher'},
-  {key:'revise',    name:'修订',     owner:'闻成章', icon:'🔧', agent:'deep-report-workbench-team-lead'}
+  {key:'hot',       name:'热点发现', owner:'常嗅新', icon:'🔍', agent:'topic-scout',          title:'双榜热点数据清单'},
+  {key:'plan',      name:'选题策划', owner:'常思远', icon:'🎯', agent:'topic-planner',        title:'选题方向与候选策划'},
+  {key:'write',     name:'采写',     owner:'毕千钧', icon:'✍️', agent:'story-writer',         title:'深度稿初稿'},
+  {key:'proof',     name:'文字审校', owner:'文润之', icon:'📝', agent:'proofreader',          title:'文字审校清单'},
+  {key:'factcheck', name:'事实核查', owner:'甄有据', icon:'✅', agent:'fact-checker',         title:'事实核查表'},
+  {key:'revise',    name:'修订',     owner:'闻定稿', icon:'🔧', agent:'reviser',              title:'修订稿与修订说明'}
 ];
 let cloudSavedAt=0;          // 我们已知的云端版本时间
 let dirty=false, saveTimer=null, online=false;
@@ -769,7 +798,7 @@ function hotToTopic(kind,rank){
 }
 
 // ---------- 轻采编流水线（右侧栏）----------
-let _pipeOpen=false, _pipeOpenSteps={};
+let _pipeOpen=false, _pipeStep='hot';
 function togglePipe(){
   _pipeOpen=!_pipeOpen;
   document.getElementById('pipePanel').classList.toggle('on',_pipeOpen);
@@ -778,16 +807,18 @@ function togglePipe(){
 }
 function _curPipe(){
   const sel=document.getElementById('pipeTaskSel');
-  if(!sel)return null;
-  return DB.pipeline.find(t=>t.id===sel.value)||null;
+  if(!sel)return DB.pipeline[0]||null;
+  return DB.pipeline.find(t=>t.id===sel.value)||DB.pipeline[0]||null;
 }
+function selectPipeTask(){_pipeStep='hot';renderPipe();}
+function selectPipeStep(k){_pipeStep=k;renderPipe();}
 function newPipeTask(){
   const titles=(DB.topics||[]).filter(t=>!['已发布','搁置'].includes(t.status)).map(t=>t.title);
   const opts=titles.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
   const body=`<div class="f-row"><label>任务名（选题）</label>
     <input type="text" id="_ptName" placeholder="例如：濒死病猪事件追踪" style="width:100%"></div>
     ${titles.length?`<div class="f-row"><label>或从选题库挑一个</label><select id="_ptPick"><option value="">不选择</option>${opts}</select></div>`:''}
-    <div class="f-row" style="font-size:12px;color:var(--ink3)">创建后即可在下方 6 个环节逐条记录产出；每次结果都会留痕、可回看。</div>`;
+    <div class="f-row" style="font-size:12px;color:var(--ink3)">创建后即可在 6 个环节逐条记录产出；每次结果都会留痕、可回看。</div>`;
   openModal(`<h3>新建轻采编任务</h3>${body}<div class="m-actions"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="confirmNewPipe()">创建</button></div>`);
 }
 function confirmNewPipe(){
@@ -797,9 +828,9 @@ function confirmNewPipe(){
     name=(DB.topics.filter(t=>!['已发布','搁置'].includes(t.status))[parseInt(pick.value)]||{}).title||'';
   }
   if(!name){toast('请填写任务名');return;}
-  const steps={};
-  PIPE_STEPS.forEach(s=>steps[s.key]=[]);
-  DB.pipeline.unshift({id:uid(),name:name,createdAt:Date.now(),updatedAt:Date.now(),steps:steps});
+  const steps={};PIPE_STEPS.forEach(s=>steps[s.key]=[]);
+  const nt={id:uid(),name:name,createdAt:Date.now(),updatedAt:Date.now(),steps:steps};
+  DB.pipeline.unshift(nt);_pipeStep='hot';
   closeModal();markDirty();renderPipe();toast('已新建任务');
 }
 function renamePipeTask(){
@@ -815,30 +846,28 @@ function confirmRenamePipe(){
 function delPipeTask(){
   const t=_curPipe();if(!t)return;
   if(!confirm('删除这个采编任务及其全部环节结果？'))return;
-  DB.pipeline=DB.pipeline.filter(x=>x.id!==t.id);markDirty();renderPipe();toast('已删除');
+  DB.pipeline=DB.pipeline.filter(x=>x.id!==t.id);_pipeStep='hot';markDirty();renderPipe();toast('已删除');
 }
 function addPipeResult(stepKey){
-  const t=_curPipe();if(!t)return;
+  if(!_curPipe())return;
   const step=PIPE_STEPS.find(s=>s.key===stepKey);
   openModal(`<h3>${step.icon} ${step.name} · 记一次产出</h3>
-    <div class="f-row"><label>产出内容（该环节这次的结果）</label><textarea id="_prTxt" placeholder="写清这次做了什么、结论是什么、依据/来源…" style="min-height:130px"></textarea></div>
-    <div class="f-row" style="font-size:12px;color:var(--ink3)">负责人：${step.owner} · 保存后会追加为该环节的一条历史记录，可在右侧回看。</div>
+    <div class="f-row"><label>成果标题（可选）</label><input type="text" id="_prTitle" placeholder="例如：双榜热点数据清单" value="${esc(step.title)}"></div>
+    <div class="f-row"><label>产出内容（该环节这次的结果，支持多行）</label><textarea id="_prTxt" placeholder="写清这次做了什么、结论是什么、依据/来源…" style="min-height:150px"></textarea></div>
+    <div class="f-row" style="font-size:12px;color:var(--ink3)">负责人：${step.owner} · 保存后追加为该环节的一条历史记录，左侧文档可回看。</div>
     <div class="m-actions"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="confirmAddPipe('${stepKey}')">保存产出</button></div>`);
 }
 function confirmAddPipe(stepKey){
   const t=_curPipe();if(!t)return;
   const txt=(document.getElementById('_prTxt').value||'').trim();if(!txt){toast('内容不能为空');return;}
-  (t.steps[stepKey]=t.steps[stepKey]||[]).unshift({id:uid(),text:txt,createdAt:Date.now()});
-  t.updatedAt=Date.now();_pipeOpenSteps[stepKey]=true;closeModal();markDirty();renderPipe();toast('已记录');
+  const ttl=(document.getElementById('_prTitle').value||'').trim();
+  (t.steps[stepKey]=t.steps[stepKey]||[]).unshift({id:uid(),title:ttl,text:txt,createdAt:Date.now()});
+  t.updatedAt=Date.now();_pipeStep=stepKey;closeModal();markDirty();renderPipe();toast('已记录');
 }
 function delPipeResult(stepKey,id){
   const t=_curPipe();if(!t)return;
   t.steps[stepKey]=(t.steps[stepKey]||[]).filter(x=>x.id!==id);
   t.updatedAt=Date.now();markDirty();renderPipe();
-}
-function togglePipeStep(k){
-  _pipeOpenSteps[k]=!_pipeOpenSteps[k];
-  document.getElementById('ps-'+k).classList.toggle('open',!!_pipeOpenSteps[k]);
 }
 function renderPipe(){
   const sel=document.getElementById('pipeTaskSel');if(!sel)return;
@@ -848,27 +877,54 @@ function renderPipe(){
     : '<option value="">（还没有任务）</option>';
   if(prev&&DB.pipeline.some(t=>t.id===prev))sel.value=prev;
   const t=_curPipe();
-  const box=document.getElementById('pipeSteps');
-  if(!t){box.innerHTML=`<div class="empty" style="padding:30px 16px"><b>还没有采编任务</b>点上方「新建任务」，或把选题库里的题带进来</div>`;return;}
-  box.innerHTML=PIPE_STEPS.map((s,i)=>{
+  const side=document.getElementById('pipeSteps');
+  const doc=document.getElementById('pipeDoc');
+  if(!t){
+    side.innerHTML='<div class="doc-empty" style="padding:30px 10px">还没有任务</div>';
+    doc.innerHTML=`<div class="doc-empty"><b>还没有采编任务</b>点右侧「新建」开始一条轻采编流水线，或从选题库带一个题进来。</div>`;
+    return;
+  }
+  // 右侧环节列表
+  side.innerHTML=PIPE_STEPS.map((s,i)=>{
     const arr=t.steps[s.key]||[];
     const done=arr.length>0;
-    const open=!!_pipeOpenSteps[s.key];
-    const results=arr.map(r=>`<div class="pres"><span class="pres-del" onclick="delPipeResult('${s.key}','${r.id}')">删除</span>
-      <div class="pres-meta">${fmtDT(r.createdAt)}</div><div class="pres-txt">${esc(r.text)}</div></div>`).join('');
-    return `<div class="pstep ${done?'pstep-done':''} ${open?'open':''}" id="ps-${s.key}">
-      <div class="pstep-hd" onclick="togglePipeStep('${s.key}')">
-        <span class="pstep-no">${done?'✓':i+1}</span>
-        <span class="pstep-name">${s.icon} ${s.name}</span>
-        <span class="pstep-owner">${s.owner}</span>
-        <span class="pstep-cnt">${arr.length?arr.length+' 次':'未开始'}</span>
-      </div>
-      <div class="pstep-body">
-        ${arr.length?results:'<div class="pempty">这一环节还没有产出。让 AI 专家团完成后同步，或点下方按钮手动记一次。</div>'}
-        <button class="btn ghost pipe-add" onclick="addPipeResult('${s.key}')">＋ 记一次产出</button>
-      </div>
+    const cur=s.key===_pipeStep;
+    const foot=done?`完成 · 可回看历史输出（${arr.length} 次）`:'未开始 · 点击记录产出';
+    return `<div class="pstep ${done?'pstep-done':''} ${cur?'cur':''}" onclick="selectPipeStep('${s.key}')">
+      <div class="pstep-hd"><span class="pstep-no">${String(i+1).padStart(2,'0')}</span><span class="pstep-name">${s.owner} · ${s.name}</span></div>
+      <div class="pstep-title">${s.icon} ${esc((arr[0]&&arr[0].title)||s.title)}</div>
+      <div class="pstep-foot">${foot}</div>
     </div>`;
   }).join('');
+  // 左侧成果文档
+  const step=PIPE_STEPS.find(s=>s.key===_pipeStep)||PIPE_STEPS[0];
+  const arr=t.steps[step.key]||[];
+  if(!arr.length){
+    doc.innerHTML=`<div class="doc-wrap"><div class="doc-h1">环节${PIPE_STEPS.indexOf(step)+1} · ${step.name}</div>
+      <div class="doc-sub">${step.owner}（${step.icon}） · 暂无输出</div>
+      <div class="doc-empty">这一环节还没有产出。<br>在 WorkBuddy 里让「轻采编专家团」完成本环节并同步，或点下方按钮手动记一次。</div>
+      <button class="btn doc-add" onclick="addPipeResult('${step.key}')">＋ 记一次产出</button></div>`;
+    return;
+  }
+  const revs=arr.map((r,i)=>`<div class="doc-rev">
+      <button class="dr-del" onclick="delPipeResult('${step.key}','${r.id}')">删除</button>
+      <div class="dr-meta">第 ${arr.length-i} 次输出 · ${fmtDT(r.createdAt)}</div>
+      <div class="dr-txt">${esc(r.text)}</div></div>`).join('');
+  const latest=arr[0];
+  doc.innerHTML=`<div class="doc-wrap">
+    <div class="doc-h1">环节${PIPE_STEPS.indexOf(step)+1} · ${step.name}：${esc(latest.title||step.title)}</div>
+    <div class="doc-sub">输出 ${arr.length} 份 · ${step.owner}（${step.icon}） · 点击右侧环节切换 · 可回看历史输出</div>
+    <h2 class="doc-h2">${esc(t.name)} ｜ ${esc(latest.title||step.title)}（${fmtD(latest.createdAt)}）</h2>
+    <ul class="doc-kv">
+      <li>任务：<b>${esc(t.name)}</b></li>
+      <li>环节：<b>环节${PIPE_STEPS.indexOf(step)+1} · ${step.name}</b> · 负责人 <b>${step.owner}</b></li>
+      <li>输出份数：<b>${arr.length} 份</b> · 最新 ${fmtDT(latest.createdAt)}</li>
+      <li>数据归属：本环节成果由对应成员产出，同步自「轻采编专家团」；人工补录条目会标注时间。</li>
+    </ul>
+    <div class="doc-sec">一、历次输出（最新在前）</div>
+    ${revs}
+    <button class="btn ghost doc-add" onclick="addPipeResult('${step.key}')">＋ 记一次产出</button>
+  </div>`;
 }
 
 // ---------- 数据导入导出 ----------
